@@ -1,0 +1,91 @@
+.intro {
+  min-height: min(680px, calc(100vh - 64px));
+  display: grid;
+  place-items: center;
+  padding: 88px 20px 112px;
+  background: var(--surface-raised);
+}
+
+.introInner {
+  width: min(760px, 100%);
+  text-align: center;
+}
+
+.mark {
+  width: 88px;
+  height: 88px;
+  margin-bottom: 28px;
+}
+
+.kicker,
+.sectionLabel {
+  color: var(--accent-coral-strong);
+  font-size: 13px;
+  font-weight: 720;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+
+.intro h1 {
+  margin-top: 12px;
+  font-size: clamp(56px, 10vw, 92px);
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.summary {
+  max-width: 650px;
+  margin: 28px auto 0;
+  color: var(--text-secondary);
+  font-size: 22px;
+  line-height: 1.5;
+}
+
+.foundation {
+  padding: 88px 20px;
+  color: var(--text-on-strong);
+  background: var(--surface-strong);
+}
+
+.foundationInner {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 0.8fr);
+  gap: 72px;
+  align-items: start;
+}
+
+.foundation h2 {
+  max-width: 640px;
+  margin-top: 12px;
+  font-size: 40px;
+  line-height: 1.16;
+  letter-spacing: 0;
+}
+
+.foundationInner > p {
+  color: #c9cdd4;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+@media (max-width: 760px) {
+  .intro {
+    min-height: 620px;
+    padding: 72px 20px 92px;
+  }
+
+  .summary {
+    font-size: 19px;
+  }
+
+  .foundationInner {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .foundation h2 {
+    font-size: 32px;
+  }
+}

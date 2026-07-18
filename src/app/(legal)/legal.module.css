@@ -1,0 +1,36 @@
+.legal {
+  width: min(800px, calc(100% - 40px));
+  min-height: calc(100vh - 137px);
+  margin: 0 auto;
+  padding: 88px 0 120px;
+}
+
+.legal h1 {
+  font-size: 44px;
+  line-height: 1.1;
+  letter-spacing: 0;
+}
+
+.legal h2 {
+  margin-top: 44px;
+  font-size: 22px;
+  letter-spacing: 0;
+}
+
+.legal p {
+  margin-top: 18px;
+  color: var(--text-secondary);
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+  .legal {
+    width: min(100% - 28px, 800px);
+    padding-top: 56px;
+  }
+
+  .legal h1 {
+    font-size: 36px;
+  }
+}

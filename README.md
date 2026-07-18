@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tapal Website
 
-## Getting Started
+Private Next.js web surface for Tapal. This repository currently contains only
+the production architecture baseline: route groups, legal placeholders, health
+surface, strict TypeScript/ESLint gates, server-only environment validation, and
+a typed boundary for the private Tapal Server API.
 
-First, run the development server:
+## Development
 
 ```bash
+npm ci
+npm run check
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Copy `.env.example` to a local ignored environment file and configure the API
+base URL before calling server-backed routes. The current public routes do not
+require the API to be running.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Server Contract
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`contracts/tapal-server.openapi.json` is the promoted API contract from the
+private Server repository. `npm run generate:api` creates the checked-in
+TypeScript declarations in `src/generated`; `npm run check:api` fails when the
+generated client surface is stale. Contract promotion is intentionally an
+explicit cross-repository operation so a Server change cannot silently alter
+the Website at build time.
 
-## Learn More
+## Structure
 
-To learn more about Next.js, take a look at the following resources:
+- `src/app/(marketing)`: public product routes.
+- `src/app/(legal)`: legal and policy routes.
+- `src/app/api`: Website-owned route handlers only.
+- `src/components`: shared presentation components.
+- `src/lib/api`: private Server access boundary.
+- `src/lib/env`: validated server-only configuration.
+- `contracts`: promoted, versioned Server OpenAPI documents.
+- `src/generated`: generated API declarations; never edit these by hand.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The Website remains private and has an independent Git history from the public
+App and private Server repositories.
