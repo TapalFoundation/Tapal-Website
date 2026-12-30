@@ -20,10 +20,97 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assistant/text-transform/capabilities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Unconfigured caller or backend/disclosure admission refuses with 503 before reading credentials or content. Declared failures may return a fixed, content-free JSON error: 401 includes WWW-Authenticate: Bearer; 429 includes Retry-After: 1. Process saturation returns headers with no body. When the owned cancellation token is canceled, diagnostics including deadline failure 504 are header-only. A client abort publishes no fabricated response; started or uncertain response writes are not retried. */
+        get: operations["GetAssistantTextTransformCapabilities"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assistant/text-transform": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Unconfigured caller or backend/disclosure admission refuses with 503 before reading credentials or content. Declared failures may return a fixed, content-free JSON error: 401 includes WWW-Authenticate: Bearer; 429 includes Retry-After: 1. Process saturation returns headers with no body. When the owned cancellation token is canceled, diagnostics including deadline failure 504 are header-only. A client abort publishes no fabricated response; started or uncertain response writes are not retried. Admitted transform requests require one Content-Type value (at most 128 characters): application/json, optionally with one UTF-8 charset parameter, and no Content-Encoding. Invalid media or encoding declarations return invalid_request/400 before reading the request body. */
+        post: operations["TransformAssistantText"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AssistantTextTransformCapabilities: {
+            /** Format: int32 */
+            schemaVersion: number | string;
+            executionLocation: string;
+            processor: string;
+            upstreamProcessors: string[];
+            noticeRevision: string;
+            region: null | string;
+            retention: string;
+            training: string;
+            cancellation: string;
+            deletion: string;
+            dataFields: string[];
+            supportedOperations: string[];
+            supportedTones: string[];
+            supportedLengths: string[];
+            supportedLanguages: string[];
+            supportsLanguageDetection: boolean;
+            ready: boolean;
+            unavailableReason: null | string;
+        };
+        AssistantTextTransformError: {
+            /** Format: int32 */
+            schemaVersion: number | string;
+            code: string;
+            requestId: null | string;
+            recovery: string;
+        };
+        AssistantTextTransformRequest: {
+            /** Format: int32 */
+            schemaVersion: number | string;
+            requestId: string;
+            operation: string;
+            sourceKind: string;
+            text: string;
+            sourceLanguage: null | string;
+            targetLanguage: null | string;
+            tone: string;
+            length: string;
+            noticeRevision: string;
+        };
+        AssistantTextTransformResponse: {
+            /** Format: int32 */
+            schemaVersion: number | string;
+            requestId: string;
+            operation: string;
+            suggestedText: string;
+            noticeRevision: string;
+            sourceLanguage: null | string;
+            targetLanguage: null | string;
+            reviewRequired: boolean;
+            limitations: string[];
+        };
         ServiceVersionResponse: {
             service: string;
             version: string;
@@ -56,6 +143,185 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ServiceVersionResponse"];
+                };
+            };
+        };
+    };
+    GetAssistantTextTransformCapabilities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformCapabilities"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformError"];
+                };
+            };
+            /** @description Gateway Timeout */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformError"];
+                };
+            };
+        };
+    };
+    TransformAssistantText: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssistantTextTransformRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformError"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformError"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformError"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformError"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformError"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformError"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformError"];
+                };
+            };
+            /** @description Bad Gateway */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformError"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformError"];
+                };
+            };
+            /** @description Gateway Timeout */
+            504: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AssistantTextTransformError"];
                 };
             };
         };

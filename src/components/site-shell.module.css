@@ -1,67 +1,115 @@
 .header {
   position: sticky;
-  z-index: 10;
+  z-index: 20;
   top: 0;
   border-bottom: 1px solid var(--border-subtle);
-  background: color-mix(in srgb, var(--surface-raised) 94%, transparent);
-  backdrop-filter: blur(14px);
+  background: var(--surface-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .headerInner,
 .footerInner {
-  width: min(1120px, calc(100% - 40px));
+  width: min(1160px, calc(100% - 40px));
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
 }
 
 .headerInner {
-  min-height: 64px;
+  min-height: 68px;
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-height: 44px;
+  padding: 4px 2px;
   font-size: 18px;
   font-weight: 720;
+  color: var(--text-primary);
 }
 
 .navigation,
-.footer nav {
+.footerLinks {
   display: flex;
   align-items: center;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 8px;
   color: var(--text-secondary);
   font-size: 14px;
   font-weight: 560;
 }
 
-.navigation a:hover,
-.footer a:hover {
+.navLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.navLink:hover {
   color: var(--text-primary);
+  background: var(--accent-coral-soft);
 }
 
 .footer {
   border-top: 1px solid var(--border-subtle);
-  background: var(--surface-raised);
+  background: var(--surface-glass);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .footerInner {
-  min-height: 72px;
+  min-height: 88px;
+  padding: 18px 0;
   color: var(--text-secondary);
   font-size: 14px;
+}
+
+.footerBrandBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.footerBrandTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-primary);
+  font-weight: 680;
+}
+
+.footerNote {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 820px) {
+  .headerInner,
+  .footerInner {
+    width: min(100% - 32px, 1160px);
+  }
 }
 
 @media (max-width: 600px) {
   .headerInner,
   .footerInner {
-    width: min(100% - 28px, 1120px);
+    width: min(100% - 28px, 1160px);
   }
 
-  .navigation,
-  .footer nav {
-    gap: 16px;
+  .footerInner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .navLink {
+    padding: 8px 10px;
   }
 }

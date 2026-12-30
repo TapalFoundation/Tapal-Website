@@ -13,12 +13,32 @@ export function readServerEnvironment(): ServerEnvironment {
   let tapalApiBaseUrl: URL;
   try {
     tapalApiBaseUrl = new URL(rawApiBaseUrl);
-  } catch (error) {
-    throw new Error("TAPAL_API_BASE_URL must be an absolute URL.", { cause: error });
+  } catch {
+    // The parser error can retain the configured input; do not expose it.
+    throw new Error("TAPAL_API_BASE_URL must be an absolute URL.");
   }
 
-  if (tapalApiBaseUrl.protocol !== "https:" && tapalApiBaseUrl.hostname !== "localhost") {
-    throw new Error("TAPAL_API_BASE_URL must use HTTPS outside local development.");
+  // The adapter constructs /api/version from the origin. Reject URL parts
+  // that would otherwise be silently ignored, and never accept URL credentials.
+  // A serialized origin comparison also catches bare ? or # delimiters.
+  if (
+    tapalApiBaseUrl.username ||
+    tapalApiBaseUrl.password ||
+    tapalApiBaseUrl.pathname !== "/" ||
+    tapalApiBaseUrl.search ||
+    tapalApiBaseUrl.hash ||
+    tapalApiBaseUrl.href !== `${tapalApiBaseUrl.origin}/`
+  ) {
+    throw new Error("TAPAL_API_BASE_URL must be an origin without credentials, path, query, or fragment.");
+  }
+
+  if (
+    tapalApiBaseUrl.protocol !== "https:" &&
+    !(tapalApiBaseUrl.protocol === "http:" &&
+      tapalApiBaseUrl.hostname === "localhost" &&
+      process.env.NODE_ENV === "development")
+  ) {
+    throw new Error("TAPAL_API_BASE_URL must use HTTPS, or HTTP on localhost for local development.");
   }
 
   return { tapalApiBaseUrl };
