@@ -1,15 +1,28 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, describe, it } from "node:test";
 import { dynamic as healthDynamic, GET as getHealth } from "@/app/api/health/route";
 import { getTapalServerVersion } from "@/lib/api/tapal-server";
 import { readServerEnvironment } from "@/lib/env/server";
+import {
+  CANONICAL_PROD_SITE_URL,
+  DEFAULT_DEV_SITE_URL,
+  isPreviewHost,
+  resolveRobotsPolicy,
+  resolveSiteUrl,
+} from "@/lib/site-url";
 import nextConfig from "../next.config";
 
 const originalApiBaseUrl = process.env.TAPAL_API_BASE_URL;
+const originalSiteUrl = process.env.NEXT_PUBLIC_SITE_URL;
 const originalNodeEnv = process.env.NODE_ENV;
 const originalFetch = globalThis.fetch;
 
-function setEnv(name: "TAPAL_API_BASE_URL" | "NODE_ENV", value: string | undefined) {
+function setEnv(
+  name: "TAPAL_API_BASE_URL" | "NEXT_PUBLIC_SITE_URL" | "NODE_ENV",
+  value: string | undefined,
+) {
   if (value === undefined) {
     Reflect.deleteProperty(process.env, name);
   } else {
@@ -50,6 +63,7 @@ function makeJsonResponse(
 
 afterEach(() => {
   setEnv("TAPAL_API_BASE_URL", originalApiBaseUrl);
+  setEnv("NEXT_PUBLIC_SITE_URL", originalSiteUrl);
   setEnv("NODE_ENV", originalNodeEnv);
   globalThis.fetch = originalFetch;
 });
@@ -361,5 +375,47 @@ describe("next.config security headers", () => {
       headerMap.get("Permissions-Policy"),
       "camera=(), microphone=(), geolocation=(), browsing-topics=()",
     );
+  });
+});
+
+describe("canonical Innvt site URL & Dockerfile contract", () => {
+  it("defaults NEXT_PUBLIC_SITE_URL to https://dev.tapal.innvt.in with noindex/nofollow on dev.* and supports prod override", () => {
+    setEnv("NEXT_PUBLIC_SITE_URL", undefined);
+    const devUrl = resolveSiteUrl();
+    assert.equal(devUrl.origin, DEFAULT_DEV_SITE_URL);
+    assert.equal(devUrl.origin, "https://dev.tapal.innvt.in");
+    assert.equal(isPreviewHost(devUrl), true);
+    assert.deepEqual(resolveRobotsPolicy(devUrl), { index: false, follow: false });
+
+    setEnv("NEXT_PUBLIC_SITE_URL", "https://tapal.innvt.in");
+    const prodUrl = resolveSiteUrl();
+    assert.equal(prodUrl.origin, CANONICAL_PROD_SITE_URL);
+    assert.equal(prodUrl.origin, "https://tapal.innvt.in");
+    assert.equal(isPreviewHost(prodUrl), false);
+    assert.deepEqual(resolveRobotsPolicy(prodUrl), { index: true, follow: true });
+
+    assert.throws(() => resolveSiteUrl("https://dev.tapal.innvt.in/subpath"), /origin without/);
+    assert.throws(() => resolveSiteUrl("http://dev.tapal.innvt.in"), /HTTPS/);
+  });
+
+  it("enforces Dockerfile hardening, canonical dev/prod metadata defaults, and /api/health", () => {
+    const websiteRoot = resolve(import.meta.dirname, "..");
+    const dockerfile = readFileSync(resolve(websiteRoot, "Dockerfile"), "utf8");
+    assert.match(dockerfile, /^FROM node:22-alpine AS base/m);
+    assert.match(dockerfile, /^RUN npm ci$/m);
+    assert.match(dockerfile, /^ARG NEXT_PUBLIC_SITE_URL=https:\/\/dev\.tapal\.innvt\.in$/m);
+    assert.match(dockerfile, /^ENV NEXT_PUBLIC_SITE_URL=\$\{NEXT_PUBLIC_SITE_URL\}$/m);
+    assert.match(dockerfile, /^USER nextjs$/m);
+    assert.match(dockerfile, /^ENV PORT=3000$/m);
+    assert.match(dockerfile, /^EXPOSE 3000$/m);
+    assert.match(dockerfile, /http:\/\/127\.0\.0\.1:3000\/api\/health/);
+
+    const pkg = JSON.parse(readFileSync(resolve(websiteRoot, "package.json"), "utf8")) as {
+      homepage?: string;
+    };
+    assert.equal(pkg.homepage, "https://tapal.innvt.in");
+
+    const envExample = readFileSync(resolve(websiteRoot, ".env.example"), "utf8");
+    assert.match(envExample, /^NEXT_PUBLIC_SITE_URL=https:\/\/dev\.tapal\.innvt\.in$/m);
   });
 });

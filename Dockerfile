@@ -17,7 +17,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 # Public build-time configuration ONLY (never pass secrets via build ARG)
-ARG NEXT_PUBLIC_SITE_URL=https://tapal.in
+ARG NEXT_PUBLIC_SITE_URL=https://dev.tapal.innvt.in
 ENV NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
 RUN npm run build
 

@@ -7,6 +7,10 @@ a typed boundary for the private Tapal Server API.
 
 ## Development
 
+Canonical showcase origins (overridable via `NEXT_PUBLIC_SITE_URL`):
+- Dev preview: `https://dev.tapal.innvt.in` (`noindex, nofollow` enabled automatically for `dev.*` hosts).
+- Production: `https://tapal.innvt.in` (permanent Innvt canonical URL).
+
 ```bash
 npm ci
 npm run check
