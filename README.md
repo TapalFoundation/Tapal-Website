@@ -1,6 +1,6 @@
 # Tapal Website
 
-Private Next.js web surface for Tapal. This repository currently contains only
+Public open-source Next.js 16.5.3 showcase website for Tapal (`TapalFoundation/Tapal-Website`, Apache-2.0, brand and feature showcase only). This repository currently contains only
 an initial architecture baseline: route groups, legal placeholders, health
 surface, strict TypeScript/ESLint gates, server-only environment validation, and
 a typed boundary for the private Tapal Server API.
@@ -84,5 +84,7 @@ security sandbox for arbitrary dynamic code.
 - `contracts`: promoted, versioned Server OpenAPI documents.
 - `src/generated`: generated API declarations; never edit these by hand.
 
-The Website remains private and has an independent Git history from the public
-App and private Server repositories.
+This Website repository is public open-source (Apache-2.0, showcase-only) and
+maintains an independent Git history from the public App (`TapalFoundation/Tapal`)
+and strictly private Server (`TapalFoundation/Tapal-Server`) and Tools
+(`TapalFoundation/Tapal-Tools`) repositories.
